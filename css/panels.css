@@ -91,6 +91,9 @@
   .intel__type { font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-dim); }
   .intel__name { font-size: var(--fs-xl); font-weight: 700; overflow-wrap: anywhere; line-height: 1.15; }
 
+  .intel__camfig { margin: var(--sp-2) var(--pad) 0; }
+  .intel__camimg { display: block; width: 100%; max-height: 14rem; object-fit: cover; background: var(--bg-2, #0b1118); border: 1px solid var(--line); }
+  .intel__camnote { margin: var(--sp-2) var(--pad) 0; }
   .kv { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0; margin: 0 var(--pad); }
   .kv dt, .kv dd { padding: var(--sp-1) 0; border-bottom: 1px solid var(--line); }
   .kv dt { color: var(--ink-faint); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; padding-right: var(--sp-2); padding-top: 0.3rem; }
