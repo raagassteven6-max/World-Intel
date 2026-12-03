@@ -2,7 +2,9 @@
 
 An interactive 3D geospatial observation console that runs entirely in the browser: a CesiumJS globe, switchable data layers, an entity-intelligence panel, tracking, search, and a live telemetry bar. Built with plain HTML, CSS and JavaScript, so it deploys to **GitHub Pages** with no build step, and it is designed to be developed from a phone.
 
-> **Status: Phase 3 — more real data.** Earthquakes (USGS) and weather points (Open-Meteo) are live with no setup. Aircraft, satellites, ships and wildfires go live through your own small data proxy (see [Optional data proxy](#optional-data-proxy)); ships and wildfires also need free API keys stored as proxy secrets. Anything not connected shows amber *simulated* sample data, clearly labelled. Cameras are not connected yet. See the [roadmap](#roadmap).
+> **Status: Phase 4 — cameras added.** Cameras come live from Windy Webcams through your proxy (free Windy key stored as a proxy secret): still images with credit, never presented as live video. Earlier phases below.
+>
+> **Phase 3 — more real data.** Earthquakes (USGS) and weather points (Open-Meteo) are live with no setup. Aircraft, satellites, ships and wildfires go live through your own small data proxy (see [Optional data proxy](#optional-data-proxy)); ships and wildfires also need free API keys stored as proxy secrets. Anything not connected shows amber *simulated* sample data, clearly labelled. Cameras are not connected yet. See the [roadmap](#roadmap).
 
 ---
 
@@ -46,13 +48,13 @@ Browsers cannot read CelesTrak or AISStream directly, adsb.lol does not document
 - `ALLOWED_ORIGIN` equals your site's origin exactly, e.g. `https://yourname.github.io` — not `https://yourname.github.io/gods-eye-control/`, no trailing slash. Updated Worker code now explains this problem in plain words, so re-paste the latest `worker/worker.js`.
 - Open `<your-worker-address>/health?deep=1` in a browser tab. Seeing a message about the allowed origin is normal there; the **Test proxy** button runs the same check from your real site.
 
-### Keys for ships and wildfires (optional)
+### Keys for ships, wildfires and cameras (optional)
 
-1. Get a free key at [aisstream.io](https://aisstream.io) and a free MAP_KEY from [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/api/map_key/).
-2. Worker **Settings → Variables and Secrets** → add `AISSTREAM_KEY` and `FIRMS_MAP_KEY`, each with type **Secret** (never *Text*). Deploy.
+1. Get a free key at [aisstream.io](https://aisstream.io), a free MAP_KEY from [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/api/map_key/), and a free key from [Windy Webcams](https://api.windy.com/keys).
+2. Worker **Settings → Variables and Secrets** → add `AISSTREAM_KEY`, `FIRMS_MAP_KEY` and `WINDY_API_KEY`, each with type **Secret** (never *Text*). Deploy.
 3. Press **Test proxy**. It shows only whether each key exists, never the key.
 
-Until a key is added, that layer shows simulated sample data and says which key is missing. Ships are a **regional sample** of the area on screen; wildfire hotspots are satellite detections from the last 24 h with a confidence level, not damage or severity. Weather shows the screen centre and your saved locations only, from a model grid (not a sensor).
+Until a key is added, that layer shows simulated sample data and says which key is missing. Ships are a **regional sample** of the area on screen; wildfire hotspots are satellite detections from the last 24 h with a confidence level, not damage or severity. Cameras are up to 50 Windy webcams around the screen centre; Windy's image links expire after about 10 minutes, so the app refreshes them and says when one has expired. Weather shows the screen centre and your saved locations only, from a model grid (not a sensor).
 
 Without the proxy everything else still works; those two layers just stay simulated and say why.
 
@@ -127,6 +129,7 @@ gods-eye-control/
         ├── adsb-provider.js        Real aircraft (via proxy)
         ├── celestrak-provider.js   Calculated satellites (via proxy)
         ├── ais-provider.js         Real ships (via proxy, key is a secret)
+        ├── windy-provider.js       Real webcams (Windy, via proxy, key is a secret)
         ├── firms-provider.js       Real wildfire hotspots (via proxy, key is a secret)
         ├── weather-provider.js     Real weather points (Open-Meteo)
         ├── sample-provider.js      Simulated sample data
@@ -164,9 +167,10 @@ No API key or secret is ever stored in the browser or the repository. Providers 
 | 1 | Foundation: layout, globe, layers, selection, telemetry, simulated samples | **Done** |
 | 2 | Real data: USGS earthquakes, adsb.lol aircraft, CelesTrak satellites, timeouts / rate-limit / stale handling, optional proxy | **Done (needs your phone test)** |
 | 3 | Tracking depth, ships (AIS relay), wildfires (FIRMS), weather points | **Done (needs your phone test)** |
-| 4 | Event feed, filters, regional observation, richer geographic search | Next |
-| 5 | AI analyst (structured scene context, simulation-labelled mock first) | Planned |
-| 6 | Mobile optimisation, clustering polish, error recovery, Android pass | Planned |
+| 4 | Cameras (Windy done; more official sources researched) | **Done for Windy (needs your phone test)** |
+| 5 | Event feed, filters, regional observation, richer geographic search | Next |
+| 6 | AI analyst (structured scene context, simulation-labelled mock first) | Planned |
+| 7 | Mobile optimisation, clustering polish, error recovery, Android pass | Planned |
 
 ---
 
@@ -176,7 +180,7 @@ No API key or secret is ever stored in the browser or the repository. Providers 
 - Basemap: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (shown on the globe); optional Natural Earth II bundled with Cesium.
 - Place search: © OpenStreetMap contributors, via Nominatim.
 - Inspired by [gods-eye-view](https://github.com/bilawalsidhu/gods-eye-view) (MIT). This is a separate application; some feed-handling *ideas* were adapted — see `THIRD_PARTY_NOTICES.md`.
-- Aircraft: adsb.lol contributors (ODbL). Earthquakes: USGS. Orbits: CelesTrak. Orbit maths: satellite.js (MIT). Weather: Open-Meteo.com (CC BY 4.0). Ships: AISStream.io. Fires: NASA FIRMS.
+- Aircraft: adsb.lol contributors (ODbL). Earthquakes: USGS. Orbits: CelesTrak. Orbit maths: satellite.js (MIT). Weather: Open-Meteo.com (CC BY 4.0). Cameras: Webcams by Windy.com. Ships: AISStream.io. Fires: NASA FIRMS.
 - Fonts: Barlow Semi Condensed and IBM Plex Mono via Google Fonts (system fonts are used if they cannot load).
 
 Add a `LICENSE` file of your choice before sharing the repository publicly.
