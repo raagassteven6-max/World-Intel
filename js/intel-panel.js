@@ -90,8 +90,11 @@ const FIELDS = {
   camera: [
     ['Name', (r) => r.name],
     ['Camera type', (r) => r.attrs.cameraType],
+    ['Place', (r) => r.attrs.place],
     ['Position', pos],
     ['Feed', (r) => r.attrs.availability],
+    ['Credit', (r) => r.attrs.credit],
+    ['List fetched', (r, s) => (r.source?.kind === 'live' ? when(r.updatedAt, s) : null)],
     ['Last verified', (r, s) => when(r.attrs.lastVerified, s)],
     ['Source', (r) => r.source?.name],
   ],
@@ -167,6 +170,19 @@ export function createIntelPanel({ root, store, tracker, globe, settings, locati
     return el('button', { type: 'button', class: 'btn', onclick, ...extra }, icon(iconId), el('span', { text: label }));
   }
 
+  /** Still image for a camera. Never shows a picture it knows is expired, and says so when an image fails to load. */
+  function cameraFigure(rec) {
+    const a = rec.attrs ?? {};
+    const note = (t) => el('p', { class: 'note intel__camnote', text: t });
+    if (!a.imageUrl) return note(rec.source?.kind === 'simulated' ? 'Simulated camera: there is no image.' : 'NOT PROVIDED: this source did not supply an image for this camera.');
+    if (Number.isFinite(a.imageExpiresAt) && Date.now() > a.imageExpiresAt) return note('The image link has expired (Windy links last about 10 minutes). It refreshes with the next list update, or use Open feed.');
+    const img = el('img', { class: 'intel__camimg', src: a.imageUrl, alt: `Still image from ${rec.name}`, loading: 'lazy', decoding: 'async' });
+    const wrap = el('figure', { class: 'intel__camfig' }, img,
+      el('figcaption', { class: 'note', text: `Still image, not live video. Frame time not provided. Credit: ${a.credit ?? 'source'}.` }));
+    img.addEventListener('error', () => { wrap.replaceWith(note('The image could not be loaded: the link may have expired or the camera is offline. Use Open feed to see it at the source.')); });
+    return wrap;
+  }
+
   function render(id) {
     const rec = store.get(id);
     if (!rec) { showEmpty(); return; }
@@ -188,6 +204,7 @@ export function createIntelPanel({ root, store, tracker, globe, settings, locati
       el('dl', { class: 'kv' }, rows.flat()),
     ];
 
+    if (rec.type === 'camera') parts.splice(2, 0, cameraFigure(rec));
     const actions = el('div', { class: 'intel__actions' });
     if (rec.type !== 'pin') {
       buttons.track = btn('Track', 'i-target', () => { tracker.toggle(rec.id); }, { 'aria-pressed': 'false' });

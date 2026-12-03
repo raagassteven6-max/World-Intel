@@ -22,6 +22,7 @@ import { createAdsbProvider } from './data/adsb-provider.js';
 import { createCelestrakProvider } from './data/celestrak-provider.js';
 import { createAisProvider } from './data/ais-provider.js';
 import { createFirmsProvider } from './data/firms-provider.js';
+import { createWindyProvider } from './data/windy-provider.js';
 import { createWeatherProvider } from './data/weather-provider.js';
 import { createTracker, mountTrackedList } from './tracking.js';
 import { createIntelPanel } from './intel-panel.js';
@@ -161,6 +162,7 @@ function main() {
   providers.register(createCelestrakProvider({ getProxy, isVisible: shown('satellites') }));
   providers.register(createAisProvider({ getProxy, getView, isVisible: shown('ships') }));
   providers.register(createFirmsProvider({ getProxy, getView, isVisible: shown('wildfires') }));
+  providers.register(createWindyProvider({ getProxy, getView, isVisible: shown('cameras') }));
   // Weather is asked about a few chosen points: the middle of the screen + each saved location.
   const weatherPoints = () => {
     const v = getView();
@@ -241,7 +243,7 @@ function main() {
   };
   whenChanged(['simulation', 'liveFeeds'], reconcile);
   whenChanged(['proxyUrl'], (v) => {
-    ['adsblol', 'celestrak', 'aisstream', 'firms'].forEach((id) => { const p = providers.get(id); if (p?.running) p.stop(); });   // restart with the new address
+    ['adsblol', 'celestrak', 'aisstream', 'firms', 'windy'].forEach((id) => { const p = providers.get(id); if (p?.running) p.stop(); });   // restart with the new address
     providers.retryAll();
   });
   whenChanged(['refreshSec'], (v) => providers.setSimulationInterval(v.refreshSec));
